@@ -1,0 +1,7 @@
+# Python
+__pycache__/
+*.pyc
+
+# Local preview / test renders (the entry itself is out/entry.png and is committed)
+out/entry_test.png
+out/entry_300px.png
