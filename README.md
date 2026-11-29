@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/news-image-20261129/agusher21/news-image-20261129/rank.svg)](https://make.fun/bounty/news-image-20261129/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 [![reward](https://make.fun/badge/news-image-20261129/agusher21/news-image-20261129/reward.svg)](https://make.fun/bounty/news-image-20261129?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 
-A single 1024×1024 broadsheet summing up Sunday 29 November 2026: 40 stories across 10 regions, a drawn world map with numbered pins, a UTC timeline and numbers strip, six illustrated lead cards, the day in ten, also-on-Sunday one-liners, a date-check box and a still-to-come box. Built with Python PIL and drawn deterministically so two runs write byte-identical bytes.
+A single 1024×1024 broadsheet summing up Sunday 29 November 2026: 36 stories across 10 regions, a drawn world map with numbered pins, a UTC timeline and numbers strip, three big illustrated lead cards over three medium ones, the day in ten as a 2×5 icon grid, also-on-Sunday one-liners in two columns, a date-check box and a still-to-come box. Built with Python PIL and drawn deterministically so two runs write byte-identical bytes.
 
 ## Run it
 
@@ -15,10 +15,9 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
 ## What is in the picture
 
 - Masthead `Sunday 29 November 2026` and a red subhead naming the day's three biggest threads.
-- Ten region chips (Europe 8, Middle East 7, East Asia 4, South Asia 4, Southeast Asia 3, Africa 3, North America 3, Latin America 4, Oceania 2, Global 2) summing to 40.
-- A UTC timeline and a numbers strip (38.7M, 62%, 60, 113, 10/110, 5.0).
-- Six lead cards with flat drawn illustrations and a HOW SURE badge each.
-- THE DAY IN TEN (7-16), ALSO ON SUNDAY (17-40), a world map with pins 1-16, DATE CHECK, STILL TO COME TODAY, the HOW SURE legend and a sources line.
+- Ten region chips (Europe 7, Middle East 6, East Asia 3, South Asia 4, Southeast Asia 3, Africa 3, North America 3, Latin America 4, Oceania 1, Global 2) summing to 36.
+- Three big lead cards (Hormuz, Madrid, Taipei) over three medium ones (Kyiv, Myanmar, Kunar), each with a flat drawn illustration and a HOW SURE badge.
+- THE DAY IN TEN (7-16) as a 2×5 grid with a small icon each; ALSO ON SUNDAY (17-36) in two columns; a world map with pins 1-16; DATE CHECK (left-out list, correction and HOW SURE legend inside); STILL TO COME TODAY; a sources line.
 
 ## Verify
 

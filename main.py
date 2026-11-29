@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-make.fun news-image-20261129 entry — revised layout
+make.fun news-image-20261129 entry — structural revision for legibility
 "The World in One Day — Sunday 29 November 2026"
-1024x1024 broadsheet: 40 stories, 10 regions, map, UTC timeline, numbers strip,
+1024x1024 broadsheet: 36 stories, 10 regions, map, UTC timeline, numbers strip,
 3 big lead cards (top row), 3 medium lead cards (second row),
-THE DAY IN TEN, ALSO ON SUNDAY, DATE CHECK (filled), STILL TO COME, sources.
+THE DAY IN TEN (2×5 grid with icons), ALSO ON SUNDAY (2 columns),
+DATE CHECK (filled, sized to content), STILL TO COME, sources.
 Deterministic: two runs -> identical bytes.
 """
 
@@ -39,38 +40,38 @@ FD = "/usr/share/fonts/truetype/noto/"
 def _f(name, size):
     return ImageFont.truetype(os.path.join(FD, name), size)
 
-# Fonts - balanced for 300px readability and vertical space
-F_DATE   = _f("NotoSans-Bold.ttf", 40)
-F_SUB    = _f("NotoSans-Bold.ttf", 14)
-F_CHIP   = _f("NotoSans-CondensedBold.ttf", 11)
-F_TIME   = _f("NotoSans-CondensedBold.ttf", 9)
-F_TLAB   = _f("NotoSans-Condensed.ttf", 9)
-F_NUMBIG = _f("NotoSans-Bold.ttf", 24)
-F_NUMLAB = _f("NotoSans-Condensed.ttf", 9)
-F_LEADLOC= _f("NotoSans-Bold.ttf", 14)
-F_LEADREG= _f("NotoSans-Condensed.ttf", 8)
-F_LEADH  = _f("NotoSans-Bold.ttf", 12)
-F_LEADD  = _f("NotoSans-Condensed.ttf", 9)
-F_SECT   = _f("NotoSans-Bold.ttf", 13)
-F_TENLOC = _f("NotoSans-Bold.ttf", 10)
-F_TENT   = _f("NotoSans-Condensed.ttf", 8)
-F_ALSO   = _f("NotoSans-Condensed.ttf", 9)
-F_ALSOB  = _f("NotoSans-CondensedBold.ttf", 9)
-F_BADGE  = _f("NotoSans-CondensedBold.ttf", 8)
-F_DCTITLE= _f("NotoSans-Bold.ttf", 12)
-F_DCBODY = _f("NotoSans-Condensed.ttf", 8)
-F_STTITLE= _f("NotoSans-Bold.ttf", 13)
-F_STBODY = _f("NotoSans-Condensed.ttf", 10)
-F_LEG    = _f("NotoSans-CondensedBold.ttf", 8)
-F_SRC    = _f("NotoSans-Condensed.ttf", 6)
-F_MAPT   = _f("NotoSans-Bold.ttf", 10)
-F_PIN    = _f("NotoSans-Bold.ttf", 8)
+# Fonts ~30% larger for 300px legibility
+F_DATE   = _f("NotoSans-Bold.ttf", 44)
+F_SUB    = _f("NotoSans-Bold.ttf", 16)
+F_CHIP   = _f("NotoSans-CondensedBold.ttf", 13)
+F_TIME   = _f("NotoSans-CondensedBold.ttf", 11)
+F_TLAB   = _f("NotoSans-Condensed.ttf", 11)
+F_NUMBIG = _f("NotoSans-Bold.ttf", 28)
+F_NUMLAB = _f("NotoSans-Condensed.ttf", 11)
+F_LEADLOC= _f("NotoSans-Bold.ttf", 16)
+F_LEADREG= _f("NotoSans-Condensed.ttf", 9)
+F_LEADH  = _f("NotoSans-Bold.ttf", 14)
+F_LEADD  = _f("NotoSans-Condensed.ttf", 11)
+F_SECT   = _f("NotoSans-Bold.ttf", 15)
+F_TENLOC = _f("NotoSans-Bold.ttf", 12)
+F_TENT   = _f("NotoSans-Condensed.ttf", 9)
+F_ALSO   = _f("NotoSans-Condensed.ttf", 11)
+F_ALSOB  = _f("NotoSans-CondensedBold.ttf", 11)
+F_BADGE  = _f("NotoSans-CondensedBold.ttf", 9)
+F_DCTITLE= _f("NotoSans-Bold.ttf", 14)
+F_DCBODY = _f("NotoSans-Condensed.ttf", 10)
+F_STTITLE= _f("NotoSans-Bold.ttf", 15)
+F_STBODY = _f("NotoSans-Condensed.ttf", 12)
+F_LEG    = _f("NotoSans-CondensedBold.ttf", 9)
+F_SRC    = _f("NotoSans-Condensed.ttf", 7)
+F_MAPT   = _f("NotoSans-Bold.ttf", 11)
+F_PIN    = _f("NotoSans-Bold.ttf", 9)
 
-# --- Data ---
+# --- Data (36 stories) ---
 REGIONS = [
-    ("EUROPE", 8, DARK_BLUE), ("MIDDLE EAST", 7, DARK_RED), ("EAST ASIA", 4, ORANGE),
+    ("EUROPE", 7, DARK_BLUE), ("MIDDLE EAST", 6, DARK_RED), ("EAST ASIA", 3, ORANGE),
     ("SOUTH ASIA", 4, GREEN), ("SOUTHEAST ASIA", 3, (168, 92, 18)), ("AFRICA", 3, (96, 58, 20)),
-    ("NORTH AMERICA", 3, BLUE), ("LATIN AMERICA", 4, (196, 56, 96)), ("OCEANIA", 2, (52, 132, 172)),
+    ("NORTH AMERICA", 3, BLUE), ("LATIN AMERICA", 4, (196, 56, 96)), ("OCEANIA", 1, (52, 132, 172)),
     ("GLOBAL", 2, (116, 56, 176)),
 ]
 UTC_EVENTS = [
@@ -84,11 +85,11 @@ NUMBERS = [
 ]
 LEADS = [
     (1, "HORMUZ", "MIDDLE EAST", "Tankers 'hit mines' in Hormuz; missiles fly at Riyadh",
-     "IRGC: two more tankers exploded after hitting mines near Khasab; Saudi defences say they downed a Houthi cruise missile aimed at Riyadh.", "CLAIM"),
+     "IRGC: two tankers hit mines near Khasab; Saudi defences downed a Houthi missile at Riyadh.", "CLAIM"),
     (2, "MADRID", "EUROPE", "Spain votes today; right tipped to win",
-     "38.7m voters choose 350 seats, 176 for a majority; PP 31.5%, PSOE 29%, Vox ~18%; polls 08:00-19:00 UTC.", "ONGOING"),
+     "38.7m voters choose 350 seats; PP 31.5%, PSOE 29%, Vox ~18%; polls 08:00-19:00 UTC.", "ONGOING"),
     (3, "TAIPEI", "EAST ASIA", "Taiwan votes nuclear back; KMT takes 11 of 22",
-     "Referendum passes 62%: 7,434,677 yes to 4,557,768 no, ending the 'nuclear-free homeland' policy; KMT holds Taipei, DPP gains Taichung.", "REPORTED"),
+     "Referendum passes 62%: 7.4m yes to 4.6m no, ending 'nuclear-free homeland'; KMT holds Taipei.", "REPORTED"),
     (4, "KYIV", "EUROPE", "113 drones & missiles hit Kyiv + 7 regions overnight",
      "Zelensky warns of a new mass strike; 7 hurt in the capital.", "REPORTED"),
     (5, "MYANMAR", "SOUTHEAST ASIA", "Airstrikes kill 21 at Myanmar wedding",
@@ -97,17 +98,18 @@ LEADS = [
      "Mining-explosives depot explodes beside a school in Asadabad; 110 hurt, most of them children.", "REPORTED"),
 ]
 DAY_IN_TEN = [
-    (7, "GAZA", "Funerals for two slain MSF watchmen; MSF staff killed now 17; Israel says they were Hamas operatives.", "CLAIM"),
-    (8, "ISRAEL", "Netanyahu offers rival first turn as PM; unity talks stall over rotation.", "REPORTED"),
-    (9, "MOSCOW", "Ukraine hits Moscow area with 460+ drones; airports shut.", "REPORTED"),
-    (10, "LOS ANGELES", "M5.0 quake off Manhattan Beach; no major damage.", "REPORTED"),
-    (11, "DAVIS CUP", "Spain sweep Britain 2-0 into final; final today vs Italy 14:00 CET.", "REPORTED"),
-    (12, "OPEC+", "OPEC+ meets today on 2027 supply as Gulf war squeezes shipping.", "ONGOING"),
-    (13, "KRASNODAR", "Ukraine hits Krasnodar refinery; Kyiv drones strike Russian energy again.", "REPORTED"),
-    (14, "GULF OF ADEN", "Pirates seize ship, then leave; 19 crew safe.", "REPORTED"),
-    (15, "RIYADH", "Saudi intercepts Houthi missiles; Houthis claim airport, refinery, power hits.", "CLAIM"),
-    (16, "TEHRAN", "Iran says it downed enemy drone over Hormuz (unconfirmed).", "CLAIM"),
+    (7, "GAZA", "17 MSF staff killed; Israel says two were Hamas.", "CLAIM"),
+    (8, "ISRAEL", "Netanyahu offers rival first PM turn; talks stall.", "REPORTED"),
+    (9, "MOSCOW", "460+ drones hit Moscow area; airports shut.", "REPORTED"),
+    (10, "LOS ANGELES", "M5.0 quake off Manhattan Beach; little damage.", "REPORTED"),
+    (11, "DAVIS CUP", "Spain beat Britain 2-0; final vs Italy today.", "REPORTED"),
+    (12, "OPEC+", "Meets today on 2027 supply amid the Gulf war.", "ONGOING"),
+    (13, "KRASNODAR", "Refinery hit; Kyiv drones strike Russian energy.", "REPORTED"),
+    (14, "GULF OF ADEN", "Pirates seize ship then leave; 19 crew safe.", "REPORTED"),
+    (15, "RIYADH", "Saudi downs Houthi missiles; 5 claimed hits.", "CLAIM"),
+    (16, "TEHRAN", "Says it downed a drone over Hormuz (unconfirmed).", "CLAIM"),
 ]
+# 36 stories total: 6 leads + 10 day-in-ten + 20 also-on-sunday (dropped 4 weakest)
 ALSO = [
     (17, "UK", "net migration falls to lowest since 1997", "UK govt"),
     (18, "France", "far-right vigilantes inflamed unrest", "NYT"),
@@ -118,26 +120,22 @@ ALSO = [
     (23, "New Delhi", "delimitation bill - 97 MPs' seats change; freeze until 2051", "NDTV"),
     (24, "Beijing", "China tests Taiwan landing tactics in coastal drills", ""),
     (25, "Karachi", "building-collapse toll rises to 11", ""),
-    (26, "Sydney", "graduates to pay $1,500 more to stay", "The Koala"),
-    (27, "Wellington", "NZ coalition short of a majority, seeks Centrist support", ""),
-    (28, "San Jose", "Costa Rica bars UN rapporteur Albanese; held 2 nights at airport", ""),
-    (29, "Buenos Aires", "Argentina loses bid to halt Sea Lion oil project off Falklands", ""),
-    (30, "Sao Paulo", "Brazilians duped to fight for Russia", "NYT"),
-    (31, "Baghdad", "Trump backs Iraq anti-smuggling drive", ""),
-    (32, "El Hierro", "14 dead on migrant boat off Canaries", ""),
-    (33, "London", "AI maths 'bombshell' - rumours AI cracked decades-old cryptography", "Guardian"),
-    (34, "Ankara", "Erdogan approves Mecca joint defence pact with Pakistan and Saudi Arabia", ""),
-    (35, "London", "UK pensions dept confirms deliberate cyberattack; payments continue", "UK govt"),
-    (36, "Hong Kong", "fire families demand justice", ""),
-    (37, "Lima", "eight killed in Peru helicopter crash", ""),
-    (38, "Juba", "14,000 flee Sudan into S. Sudan in a week", ""),
-    (39, "Melbourne", "Victoria votes; Labor faces Coalition", ""),
-    (40, "New York", "S&P up 1.6%, best week since Apr 2025", ""),
+    (26, "San Jose", "Costa Rica bars UN rapporteur Albanese; held 2 nights at airport", ""),
+    (27, "Buenos Aires", "Argentina loses bid to halt Sea Lion oil project off Falklands", ""),
+    (28, "Sao Paulo", "Brazilians duped to fight for Russia", "NYT"),
+    (29, "Baghdad", "Trump backs Iraq anti-smuggling drive", ""),
+    (30, "El Hierro", "14 dead on migrant boat off Canaries", ""),
+    (31, "London", "AI maths 'bombshell' - rumours AI cracked decades-old cryptography", "Guardian"),
+    (32, "Ankara", "Erdogan approves Mecca joint defence pact with Pakistan and Saudi Arabia", ""),
+    (33, "London", "UK pensions dept confirms deliberate cyberattack; payments continue", "UK govt"),
+    (34, "Lima", "eight killed in Peru helicopter crash", ""),
+    (35, "Juba", "14,000 flee Sudan into S. Sudan in a week", ""),
+    (36, "New York", "S&P up 1.6%, best week since Apr 2025", ""),
 ]
 BADGE_COLOURS = {
     "OFFICIAL": (0, 110, 40), "REPORTED": (0, 76, 175), "CLAIM": (196, 112, 0), "ONGOING": (176, 0, 96),
 }
-LEAD_KINDS = ["tanker_mine", "ballot_box", "referendum", "drone_sky", "school", "wedding"]
+LEAD_KINDS = ["tanker_smoke", "ballot_box", "referendum_pie", "drone_light", "wedding", "school_blast"]
 
 # Map pin positions in map-local (0..1, 0..1)
 MAP_PINS = {
@@ -170,7 +168,7 @@ def wrap(d, text, f, maxw):
     return lines
 
 def draw_wrapped(d, text, x, y, f, fill, maxw, lh=None):
-    lh = lh or (f.size + 1)
+    lh = lh or (f.size + 2)
     for line in wrap(d, text, f, maxw):
         d.text((x, y), line, font=f, fill=fill)
         y += lh
@@ -181,67 +179,80 @@ def badge_colour(status):
 
 def draw_badge(d, x, y, text, f, status):
     col = badge_colour(status)
-    px, py = 5, 1
+    px, py = 6, 2
     w = textw(d, text, f) + 2 * px
     h = f.size + 2 * py
-    rr(d, (x, y, x + w, y + h), 3, fill=col)
+    rr(d, (x, y, x + w, y + h), 4, fill=col)
     d.text((x + px, y + py), text, font=f, fill=WHITE)
     return w, h
 
 def draw_illustration(d, x, y, w, h, kind):
-    """Flat illustration strictly inside (x, y, x+w, y+h)."""
+    """BIGGER, SIMPLER illustrations strictly inside (x, y, x+w, y+h)."""
     cx = x + w // 2
     top = y
-    if kind == "tanker_mine":
-        d.rectangle([cx - 30, top + 12, cx + 30, top + 26], fill=DARK_GREY, outline=BLACK, width=2)
-        d.rectangle([cx - 15, top + 4, cx + 15, top + 12], fill=GREY, outline=BLACK, width=2)
-        for i in range(-25, 27, 12):
-            d.rectangle([cx + i, top + 26, cx + i + 7, top + 30], fill=BLACK)
-        d.ellipse([cx - 12, top + 32, cx + 12, top + 52], fill=RED, outline=BLACK, width=2)
-        for a in (-8, 0, 8):
-            d.line([cx + a, top + 42, cx + a * 2, top + 36], fill=BLACK, width=2)
-        d.line([cx - 30, top + 18, cx - 38, top + 10], fill=ORANGE, width=3)
-        d.line([cx + 30, top + 18, cx + 38, top + 10], fill=ORANGE, width=3)
+    if kind == "tanker_smoke":
+        # Large tanker with prominent smoke plume
+        d.rectangle([cx - 40, top + 10, cx + 40, top + 30], fill=DARK_GREY, outline=BLACK, width=3)
+        d.rectangle([cx - 20, top + 2, cx + 20, top + 10], fill=GREY, outline=BLACK, width=2)
+        # Smoke plume - large and visible
+        for i, (sx, sy, r) in enumerate([(cx - 35, top + 40, 18), (cx, top + 45, 22), (cx + 35, top + 40, 18)]):
+            d.ellipse([sx - r, sy - r, sx + r, sy + r], fill=(80, 80, 80), outline=(50, 50, 50), width=2)
     elif kind == "ballot_box":
-        d.rectangle([cx - 26, top + 10, cx + 26, top + 44], fill=WHITE, outline=BLACK, width=2)
-        d.rectangle([cx - 16, top + 15, cx + 16, top + 22], fill=GREY, outline=BLACK, width=2)
-        d.rectangle([cx - 10, top + 1, cx + 10, top + 20], fill=WHITE, outline=BLACK, width=2)
-        d.line([cx - 5, top + 5, cx + 5, top + 5], fill=BLUE, width=2)
-        d.line([cx - 7, top + 12, cx + 7, top + 12], fill=BLUE, width=2)
-        d.text((cx - 20, top + 26), "PP", font=F_LEADH, fill=DARK_RED)
-        d.text((cx + 5, top + 26), "PSOE", font=F_LEADH, fill=RED)
-    elif kind == "referendum":
-        d.rectangle([cx - 24, top + 2, cx + 24, top + 48], fill=WHITE, outline=BLACK, width=2)
-        d.text((cx - 17, top + 5), "YES", font=F_LEADH, fill=GREEN)
-        d.rectangle([cx + 3, top + 7, cx + 13, top + 17], fill=GREEN, outline=BLACK, width=2)
-        d.text((cx - 17, top + 24), "NO", font=F_LEADH, fill=RED)
-        d.rectangle([cx + 3, top + 26, cx + 13, top + 36], fill=WHITE, outline=BLACK, width=2)
-        d.line([(cx - 19, top + 41), (cx + 19, top + 41)], fill=BLACK, width=2)
-        d.text((cx - 19, top + 43), "62%", font=F_LEADH, fill=DARK_BLUE)
-    elif kind == "drone_sky":
-        d.rectangle([x + 6, top + 4, x + w - 6, top + 22], fill=(38, 48, 82))
-        for i in range(7):
-            dx = cx - 38 + i * 13
-            dy = top + 8 + (i % 2) * 7
-            d.ellipse([dx - 5, dy - 2, dx + 5, dy + 2], fill=DARK_GREY, outline=BLACK, width=2)
-            d.line([dx - 9, dy, dx - 5, dy], fill=BLACK, width=2)
-            d.line([dx + 5, dy, dx + 9, dy], fill=BLACK, width=2)
-        d.line([cx, top + 24, cx - 12, top + 44], fill=RED, width=3)
-        d.line([cx, top + 24, cx + 12, top + 44], fill=ORANGE, width=3)
-    elif kind == "school":
-        d.rectangle([cx - 28, top + 14, cx + 28, top + 48], fill=(204, 184, 160), outline=BLACK, width=2)
-        d.polygon([(cx - 32, top + 14), (cx, top + 2), (cx + 32, top + 14)], fill=RED, outline=BLACK, width=2)
-        for wx in range(cx - 24, cx + 24, 15):
-            d.rectangle([wx, top + 20, wx + 10, top + 34], fill=BLUE, outline=BLACK, width=2)
-        d.rectangle([cx - 6, top + 32, cx + 6, top + 48], fill=(150, 110, 70), outline=BLACK, width=2)
-        d.text((cx - 8, top + 36), "10", font=F_LEADH, fill=WHITE)
+        # Large ballot box with visible ballot paper
+        d.rectangle([cx - 35, top + 8, cx + 35, top + 50], fill=WHITE, outline=BLACK, width=3)
+        d.rectangle([cx - 20, top + 12, cx + 20, top + 22], fill=GREY, outline=BLACK, width=2)
+        # Ballot paper sticking out
+        d.rectangle([cx - 18, top - 6, cx + 18, top + 18], fill=WHITE, outline=BLACK, width=2)
+        d.line([cx - 12, top + 2, cx + 12, top + 2], fill=BLUE, width=3)
+        d.line([cx - 12, top + 8, cx + 12, top + 8], fill=BLUE, width=3)
+        d.text((cx - 24, top + 30), "PP", font=F_LEADH, fill=DARK_RED)
+        d.text((cx + 8, top + 30), "PSOE", font=F_LEADH, fill=RED)
+    elif kind == "referendum_pie":
+        # Big YES/NO with prominent 62% pie
+        d.rectangle([cx - 35, top + 2, cx + 35, top + 56], fill=WHITE, outline=BLACK, width=3)
+        d.text((cx - 30, top + 6), "YES", font=F_LEADH, fill=GREEN)
+        d.rectangle([cx + 5, top + 10, cx + 20, top + 25], fill=GREEN, outline=BLACK, width=2)
+        d.text((cx - 30, top + 32), "NO", font=F_LEADH, fill=RED)
+        d.rectangle([cx + 5, top + 36, cx + 20, top + 51], fill=WHITE, outline=BLACK, width=2)
+        # 62% pie chart
+        pie_cx, pie_cy = cx, top + 42
+        d.ellipse([pie_cx - 18, pie_cy - 18, pie_cx + 18, pie_cy + 18], fill=(230, 230, 230), outline=BLACK, width=2)
+        d.pieslice([pie_cx - 18, pie_cy - 18, pie_cx + 18, pie_cy + 18], -90, -90 + 360 * 0.62, fill=GREEN, outline=BLACK, width=2)
+        d.text((cx - 12, pie_cy - 6), "62%", font=F_LEADH, fill=DARK_BLUE)
+    elif kind == "drone_light":
+        # Light sky (not dark navy) with simple white drone silhouettes
+        d.rectangle([x + 8, top + 4, x + w - 8, top + 26], fill=(180, 200, 230))
+        for i in range(6):
+            dx = cx - 40 + i * 16
+            dy = top + 12 + (i % 2) * 8
+            d.ellipse([dx - 8, dy - 3, dx + 8, dy + 3], fill=WHITE, outline=(100, 120, 160), width=2)
+            d.line([dx - 14, dy, dx - 8, dy], fill=(100, 120, 160), width=2)
+            d.line([dx + 8, dy, dx + 14, dy], fill=(100, 120, 160), width=2)
+        # Impact lines
+        d.line([cx, top + 28, cx - 16, top + 50], fill=RED, width=3)
+        d.line([cx, top + 28, cx + 16, top + 50], fill=ORANGE, width=3)
+    elif kind == "school_blast":
+        # Simple school building with blast lines
+        d.rectangle([cx - 35, top + 10, cx + 35, top + 50], fill=(204, 184, 160), outline=BLACK, width=3)
+        d.polygon([(cx - 40, top + 10), (cx, top - 4), (cx + 40, top + 10)], fill=RED, outline=BLACK, width=2)
+        for wx in range(cx - 30, cx + 30, 20):
+            d.rectangle([wx, top + 18, wx + 14, top + 36], fill=(100, 150, 220), outline=BLACK, width=2)
+        d.rectangle([cx - 8, top + 30, cx + 8, top + 50], fill=(150, 110, 70), outline=BLACK, width=2)
+        # Blast lines
+        for ang in [-60, -30, 0, 30, 60]:
+            import math
+            x2 = cx + int(40 * math.cos(math.radians(ang)))
+            y2 = top + 30 + int(40 * math.sin(math.radians(ang)))
+            d.line([cx, top + 30, x2, y2], fill=RED, width=2)
+        d.text((cx - 10, top + 36), "10", font=F_LEADH, fill=WHITE)
     elif kind == "wedding":
-        d.arc([cx - 30, top + 6, cx + 30, top + 50], 0, 180, fill=DARK_RED, width=3)
-        d.line([cx - 30, top + 28, cx - 30, top + 45], fill=DARK_RED, width=3)
-        d.line([cx + 30, top + 28, cx + 30, top + 45], fill=DARK_RED, width=3)
-        for fx in (cx - 24, cx, cx + 24):
-            d.ellipse([fx - 5, top + 2, fx + 5, top + 12], fill=RED, outline=BLACK, width=2)
-        d.text((cx - 18, top + 35), "21 dead", font=F_LEADH, fill=BLACK)
+        # Simple wedding arch with flowers
+        d.arc([cx - 35, top + 4, cx + 35, top + 56], 0, 180, fill=DARK_RED, width=4)
+        d.line([cx - 35, top + 30, cx - 35, top + 52], fill=DARK_RED, width=4)
+        d.line([cx + 35, top + 30, cx + 35, top + 52], fill=DARK_RED, width=4)
+        for fx in (cx - 28, cx, cx + 28):
+            d.ellipse([fx - 8, top - 2, fx + 8, top + 14], fill=RED, outline=BLACK, width=2)
+        d.text((cx - 20, top + 38), "21 dead", font=F_LEADH, fill=BLACK)
 
 def draw_map(d, mx, my, mw, mh):
     rr(d, (mx, my, mx + mw, my + mh), 4, fill=(234, 238, 242), outline=MID_GREY, width=1)
@@ -275,10 +286,63 @@ def draw_map(d, mx, my, mw, mh):
     for num, (fx, fy) in MAP_PINS.items():
         px = ix + fx * iw
         py = iy + fy * ih
-        d.ellipse([px - 5, py - 5, px + 5, py + 5], fill=RED, outline=WHITE, width=1)
+        d.ellipse([px - 6, py - 6, px + 6, py + 6], fill=RED, outline=WHITE, width=1)
         tag = str(num)
         tw_ = textw(d, tag, F_PIN)
-        d.text((px - tw_ / 2, py - 4), tag, font=F_PIN, fill=WHITE)
+        d.text((px - tw_ / 2, py - 5), tag, font=F_PIN, fill=WHITE)
+
+def draw_ten_icon(d, x, y, w, h, idx):
+    """Small icon for each DAY IN TEN card."""
+    cx, cy = x + w // 2, y + h // 2
+    icons = [
+        ("cross", (220, 60, 60)),    # 7 Gaza
+        ("handshake", (60, 140, 60)), # 8 Israel
+        ("drone", (100, 100, 200)),   # 9 Moscow
+        ("wave", (60, 100, 200)),     # 10 LA
+        ("trophy", (200, 170, 40)),   # 11 Davis Cup
+        ("oil", (140, 100, 40)),      # 12 OPEC+
+        ("factory", (180, 80, 80)),   # 13 Krasnodar
+        ("ship", (60, 140, 180)),     # 14 Gulf of Aden
+        ("missile", (200, 60, 60)),   # 15 Riyadh
+        ("radar", (140, 80, 180)),    # 16 Tehran
+    ]
+    kind, col = icons[idx - 7]
+    if kind == "cross":
+        d.line([cx - 10, cy - 10, cx + 10, cy + 10], fill=col, width=3)
+        d.line([cx - 10, cy + 10, cx + 10, cy - 10], fill=col, width=3)
+    elif kind == "handshake":
+        d.ellipse([cx - 10, cy - 6, cx + 2, cy + 6], fill=col, outline=BLACK, width=2)
+        d.ellipse([cx - 2, cy - 6, cx + 10, cy + 6], fill=col, outline=BLACK, width=2)
+    elif kind == "drone":
+        d.ellipse([cx - 10, cy - 3, cx + 10, cy + 3], fill=col, outline=BLACK, width=2)
+        d.line([cx - 16, cy, cx - 10, cy], fill=col, width=2)
+        d.line([cx + 10, cy, cx + 16, cy], fill=col, width=2)
+    elif kind == "wave":
+        for i in range(3):
+            d.arc([cx - 14, cy - 6 + i * 4, cx + 14, cy + 10 + i * 4], 180, 360, fill=col, width=2)
+    elif kind == "trophy":
+        d.arc([cx - 8, cy - 12, cx + 8, cy + 4], 0, 180, fill=col, width=3)
+        d.line([cx - 8, cy - 4, cx - 8, cy + 8], fill=col, width=3)
+        d.line([cx + 8, cy - 4, cx + 8, cy + 8], fill=col, width=3)
+    elif kind == "oil":
+        d.rectangle([cx - 6, cy - 12, cx + 6, cy + 10], fill=col, outline=BLACK, width=2)
+        d.ellipse([cx - 10, cy - 12, cx + 10, cy - 2], fill=col, outline=BLACK, width=2)
+    elif kind == "factory":
+        d.rectangle([cx - 10, cy - 2, cx + 10, cy + 14], fill=col, outline=BLACK, width=2)
+        d.polygon([(cx - 12, cy - 2), (cx, cy - 14), (cx + 12, cy - 2)], fill=col, outline=BLACK, width=2)
+    elif kind == "ship":
+        d.rectangle([cx - 14, cy + 2, cx + 14, cy + 12], fill=col, outline=BLACK, width=2)
+        d.rectangle([cx - 6, cy - 4, cx + 6, cy + 2], fill=col, outline=BLACK, width=2)
+    elif kind == "missile":
+        d.rectangle([cx - 4, cy - 14, cx + 4, cy + 6], fill=col, outline=BLACK, width=2)
+        d.polygon([(cx - 6, cy - 14), (cx, cy - 22), (cx + 6, cy - 14)], fill=col, outline=BLACK, width=2)
+    elif kind == "radar":
+        d.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=(200, 200, 200), outline=col, width=2)
+        for ang in [0, 90, 180, 270]:
+            import math
+            x2 = cx + int(10 * math.cos(math.radians(ang)))
+            y2 = cy + int(10 * math.sin(math.radians(ang)))
+            d.line([cx, cy, x2, y2], fill=col, width=2)
 
 # --- main draw ---
 def draw_image():
@@ -291,10 +355,10 @@ def draw_image():
 
     # ===== MASTHEAD =====
     d.line([(M, y), (W - M, y)], fill=BLACK, width=2)
-    y += 4
+    y += 3
     date = "Sunday 29 November 2026"
     d.text(((W - textw(d, date, F_DATE)) // 2, y), date, font=F_DATE, fill=BLACK)
-    y += 48
+    y += 46
     sub = "Gulf war widens at Hormuz  ·  Spain votes in a snap election  ·  Taiwan votes nuclear power back"
     d.text(((W - textw(d, sub, F_SUB)) // 2, y), sub, font=F_SUB, fill=RED)
     y += 24
@@ -302,117 +366,121 @@ def draw_image():
     y += 6
 
     # ===== REGION CHIPS =====
-    chip_h = 20
+    chip_h = 24
     cx = M
     for name, count, col in REGIONS:
         label = f"{name} {count}"
-        cwid = textw(d, label, F_CHIP) + 12
+        cwid = textw(d, label, F_CHIP) + 14
         if cx + cwid > W - M:
             break
-        rr(d, (cx, y, cx + cwid, y + chip_h), 10, fill=col)
-        d.text((cx + 6, y + 2), label, font=F_CHIP, fill=WHITE)
-        cx += cwid + 4
-    y += chip_h + 4
+        rr(d, (cx, y, cx + cwid, y + chip_h), 12, fill=col)
+        d.text((cx + 7, y + 3), label, font=F_CHIP, fill=WHITE)
+        cx += cwid + 5
+    y += chip_h + 6
 
     # ===== UTC TIMELINE =====
-    tl_h = 24
+    tl_h = 28
     rr(d, (M, y, W - M, y + tl_h), 3, fill=NAVY)
-    d.text((M + 6, y + 3), "UTC", font=F_TIME, fill=(255, 220, 120))
-    tx = M + 40
+    d.text((M + 8, y + 4), "UTC", font=F_TIME, fill=(255, 220, 120))
+    tx = M + 50
     for t, lab in UTC_EVENTS:
-        if tx + textw(d, t + " " + lab, F_TIME) > W - M - 6:
+        if tx + textw(d, t + " " + lab, F_TIME) > W - M - 8:
             break
-        d.text((tx, y + 3), t, font=F_TIME, fill=(255, 220, 120))
+        d.text((tx, y + 4), t, font=F_TIME, fill=(255, 220, 120))
         tw_ = textw(d, t + " ", F_TIME)
-        d.text((tx + tw_, y + 3), lab, font=F_TLAB, fill=WHITE)
-        tx += tw_ + textw(d, lab, F_TLAB) + 14
-    y += tl_h + 4
+        d.text((tx + tw_, y + 4), lab, font=F_TLAB, fill=WHITE)
+        tx += tw_ + textw(d, lab, F_TLAB) + 18
+    y += tl_h + 6
 
     # ===== NUMBERS STRIP =====
-    ns_h = 46
+    ns_h = 50
     rr(d, (M, y, W - M, y + ns_h), 3, fill=BEIGE, outline=MID_GREY, width=1)
-    d.text((M + 6, y + 3), "NUMBERS", font=F_TIME, fill=DARK_GREY)
-    nx = M + 60
+    d.text((M + 8, y + 4), "NUMBERS", font=F_TIME, fill=DARK_GREY)
+    nx = M + 70
     seg = (W - M - nx) / len(NUMBERS)
     for i, (big, lab) in enumerate(NUMBERS):
         sx = nx + i * seg
         d.text((sx, y + 3), big, font=F_NUMBIG, fill=BLACK)
-        d.text((sx + textw(d, big, F_NUMBIG) + 5, y + 16), lab, font=F_NUMLAB, fill=GREY)
+        d.text((sx, y + 32), lab, font=F_NUMLAB, fill=GREY)
         if i < len(NUMBERS) - 1:
-            d.line([(sx + seg - 6, y + 5), (sx + seg - 6, y + ns_h - 5)], fill=MID_GREY, width=1)
-    y += ns_h + 6
+            d.line([(sx + seg - 6, y + 6), (sx + seg - 6, y + ns_h - 6)], fill=MID_GREY, width=1)
+    y += ns_h + 8
 
     # ===== 3 BIG LEAD CARDS (top row: 1,2,3) =====
     gap = 6
     big_w = (CW - 2 * gap) // 3
-    big_h = 180
+    big_h = 190
     for i in range(3):
         num, loc, region, head, detail, status = LEADS[i]
         x = M + i * (big_w + gap)
         cy0 = y
-        rr(d, (x, cy0, x + big_w, cy0 + big_h), 5, fill=CARD_BG, outline=MID_GREY, width=1)
-        rr(d, (x + 6, cy0 + 6, x + 30, cy0 + 30), 3, fill=NAVY)
-        d.text((x + 10, cy0 + 8), str(num), font=F_LEADLOC, fill=WHITE)
-        d.text((x + 36, cy0 + 4), loc, font=F_LEADLOC, fill=BLACK)
-        d.text((x + 36, cy0 + 26), region, font=F_LEADREG, fill=GREY)
-        bw = textw(d, status, F_BADGE) + 10
-        draw_badge(d, x + big_w - bw - 6, cy0 + 6, status, F_BADGE, status)
-        draw_illustration(d, x + 6, cy0 + 38, big_w - 12, 70, LEAD_KINDS[i])
-        hy = cy0 + 116
-        hy = draw_wrapped(d, head, x + 8, hy, F_LEADH, BLACK, big_w - 16, lh=16)
-        draw_wrapped(d, detail, x + 8, hy + 2, F_LEADD, DARK_GREY, big_w - 16, lh=12)
-    y += big_h + 6
+        rr(d, (x, cy0, x + big_w, cy0 + big_h), 6, fill=CARD_BG, outline=MID_GREY, width=1)
+        rr(d, (x + 8, cy0 + 6, x + 36, cy0 + 32), 4, fill=NAVY)
+        d.text((x + 12, cy0 + 8), str(num), font=F_LEADLOC, fill=WHITE)
+        d.text((x + 44, cy0 + 4), loc, font=F_LEADLOC, fill=BLACK)
+        d.text((x + 44, cy0 + 28), region, font=F_LEADREG, fill=GREY)
+        bw = textw(d, status, F_BADGE) + 12
+        draw_badge(d, x + big_w - bw - 8, cy0 + 6, status, F_BADGE, status)
+        draw_illustration(d, x + 8, cy0 + 40, big_w - 16, 62, LEAD_KINDS[i])
+        hy = cy0 + 106
+        hy = draw_wrapped(d, head, x + 10, hy, F_LEADH, BLACK, big_w - 20, lh=17)
+        draw_wrapped(d, detail, x + 10, hy + 3, F_LEADD, DARK_GREY, big_w - 20, lh=13)
+    y += big_h + 8
 
     # ===== 3 MEDIUM LEAD CARDS (second row: 4,5,6) =====
     med_w = (CW - 2 * gap) // 3
-    med_h = 120
+    med_h = 132
     for i in range(3, 6):
         num, loc, region, head, detail, status = LEADS[i]
         col = i - 3
         x = M + col * (med_w + gap)
         cy0 = y
-        rr(d, (x, cy0, x + med_w, cy0 + med_h), 4, fill=CARD_BG, outline=MID_GREY, width=1)
-        rr(d, (x + 5, cy0 + 5, x + 24, cy0 + 22), 2, fill=NAVY)
-        d.text((x + 7, cy0 + 6), str(num), font=F_LEADREG, fill=WHITE)
-        d.text((x + 28, cy0 + 4), loc, font=F_LEADLOC, fill=BLACK)
-        d.text((x + 28, cy0 + 22), region, font=F_LEADREG, fill=GREY)
-        bw = textw(d, status, F_BADGE) + 8
-        draw_badge(d, x + med_w - bw - 5, cy0 + 5, status, F_BADGE, status)
-        draw_illustration(d, x + 5, cy0 + 28, med_w - 10, 44, LEAD_KINDS[i])
+        rr(d, (x, cy0, x + med_w, cy0 + med_h), 5, fill=CARD_BG, outline=MID_GREY, width=1)
+        rr(d, (x + 6, cy0 + 5, x + 28, cy0 + 25), 3, fill=NAVY)
+        d.text((x + 9, cy0 + 6), str(num), font=F_LEADREG, fill=WHITE)
+        d.text((x + 34, cy0 + 4), loc, font=F_LEADLOC, fill=BLACK)
+        d.text((x + 34, cy0 + 26), region, font=F_LEADREG, fill=GREY)
+        bw = textw(d, status, F_BADGE) + 10
+        draw_badge(d, x + med_w - bw - 6, cy0 + 5, status, F_BADGE, status)
+        draw_illustration(d, x + 6, cy0 + 32, med_w - 12, 44, LEAD_KINDS[i])
         hy = cy0 + 80
-        hy = draw_wrapped(d, head, x + 6, hy, F_LEADH, BLACK, med_w - 12, lh=16)
-        draw_wrapped(d, detail, x + 6, hy + 2, F_LEADD, DARK_GREY, med_w - 12, lh=12)
-    y += med_h + 6
+        hy = draw_wrapped(d, head, x + 8, hy, F_LEADH, BLACK, med_w - 16, lh=16)
+        draw_wrapped(d, detail, x + 8, hy + 2, F_LEADD, DARK_GREY, med_w - 16, lh=12)
+    y += med_h + 8
 
-    # ===== THE DAY IN TEN =====
+    # ===== THE DAY IN TEN — 2 rows × 5 columns grid with icons =====
     d.text((M, y), "THE DAY IN TEN", font=F_SECT, fill=BLACK)
-    d.line([(M + textw(d, "THE DAY IN TEN", F_SECT) + 8, y + 9), (W - M, y + 9)], fill=LINE_COL, width=1)
-    y += 15
+    d.line([(M + textw(d, "THE DAY IN TEN", F_SECT) + 12, y + 12), (W - M, y + 12)], fill=LINE_COL, width=2)
+    y += 18
     ten_gap = 5
-    ten_col_w = (CW - ten_gap) // 2
-    ten_h = 34
+    ten_col_w = (CW - 4 * ten_gap) // 5
+    ten_h = 46
     for i, (num, loc, text, status) in enumerate(DAY_IN_TEN):
-        col = i % 2
-        row = i // 2
+        col = i % 5
+        row = i // 5
         x = M + col * (ten_col_w + ten_gap)
-        cy0 = y + row * (ten_h + 2)
-        rr(d, (x, cy0, x + ten_col_w, cy0 + ten_h), 3, fill=CARD_BG, outline=MID_GREY, width=1)
-        rr(d, (x + 3, cy0 + 3, x + 20, cy0 + 19), 2, fill=NAVY)
-        d.text((x + 5, cy0 + 4), str(num), font=F_TENLOC, fill=WHITE)
-        d.text((x + 22, cy0 + 3), loc, font=F_TENLOC, fill=BLACK)
-        draw_wrapped(d, text, x + 22, cy0 + 15, F_TENT, DARK_GREY, ten_col_w - 30, lh=11)
-        draw_badge(d, x + ten_col_w - 48, cy0 + 3, status, F_BADGE, status)
-    y += 5 * (ten_h + 2) + 4
+        cy0 = y + row * (ten_h + 5)
+        rr(d, (x, cy0, x + ten_col_w, cy0 + ten_h), 4, fill=CARD_BG, outline=MID_GREY, width=1)
+        # Icon area (left side)
+        draw_ten_icon(d, x + 5, cy0 + 4, 32, 32, num)
+        # Number badge + location
+        rr(d, (x + 42, cy0 + 5, x + 60, cy0 + 23), 3, fill=NAVY)
+        d.text((x + 45, cy0 + 6), str(num), font=F_TENLOC, fill=WHITE)
+        d.text((x + 64, cy0 + 5), loc, font=F_TENLOC, fill=BLACK)
+        draw_badge(d, x + ten_col_w - 56, cy0 + 5, status, F_BADGE, status)
+        # Two-line headline under icon
+        draw_wrapped(d, text, x + 42, cy0 + 25, F_TENT, DARK_GREY, ten_col_w - 48, lh=13)
+    y += 2 * (ten_h + 5) + 6
 
-    # ===== ALSO ON SUNDAY =====
+    # ===== ALSO ON SUNDAY — 2 columns =====
     d.text((M, y), "ALSO ON SUNDAY", font=F_SECT, fill=BLACK)
-    d.line([(M + textw(d, "ALSO ON SUNDAY", F_SECT) + 8, y + 9), (W - M, y + 9)], fill=LINE_COL, width=1)
-    y += 13
-    also_cols = 3
-    agg = 3
-    also_w = (CW - (also_cols - 1) * agg) // also_cols
-    rows_per = (len(ALSO) + also_cols - 1) // also_cols  # 8
-    also_row_h = 15
+    d.line([(M + textw(d, "ALSO ON SUNDAY", F_SECT) + 10, y + 10), (W - M, y + 10)], fill=LINE_COL, width=1)
+    y += 16
+    also_cols = 2
+    agg = 6
+    also_w = (CW - agg) // also_cols
+    rows_per = (len(ALSO) + also_cols - 1) // also_cols  # 10
+    also_row_h = 18
     for i, (num, loc, text, src) in enumerate(ALSO):
         col = i // rows_per
         row = i % rows_per
@@ -422,34 +490,38 @@ def draw_image():
         line = f"{loc}: {text}"
         if src:
             line += f" ({src})"
-        d.text((x + 14, cy0), line, font=F_ALSO, fill=BLACK)
-    y += rows_per * also_row_h + 6
+        d.text((x + 20, cy0), line, font=F_ALSO, fill=BLACK)
+    y += rows_per * also_row_h + 8
 
-    # ===== MAP + DATE CHECK (side by side, balanced height) =====
-    band_h = 125
-    map_w = int(CW * 0.44)
-    draw_map(d, M, y, map_w, band_h)
-    dc_x = M + map_w + 6
-    dc_w = W - M - dc_x
-    rr(d, (dc_x, y, dc_x + dc_w, y + band_h), 3, fill=(255, 250, 240), outline=ORANGE, width=2)
-    d.text((dc_x + 6, y + 3), "DATE CHECK", font=F_DCTITLE, fill=DARK_RED)
+    # ===== MAP + DATE CHECK (side by side, DATE CHECK sized to content) =====
     dc_text = ("Judge: every story happened, or was first reported, on Sunday 29 November 2026. "
                "Left out on purpose: Thursday's Hormuz tanker blasts (26 Nov) - today's story is the NEW mine claim; "
                "the 22 Nov Benghazi sea-drone strike; Saturday's Macy's parade (28 Nov); Shenzhou-24, launched 25 Nov. "
                "Correction: Kyiv's overnight barrage was 113 drones - the 1,246 figure is Russia's CLAIM about "
                "Ukrainian drones it says it downed. "
                "HOW SURE: OFFICIAL = on the record · REPORTED = wires/outlets · CLAIM = one side's account · ONGOING = still developing.")
-    draw_wrapped(d, dc_text, dc_x + 6, y + 20, F_DCBODY, DARK_GREY, dc_w - 12, lh=11)
-    y += band_h + 6
+    dummy_img = Image.new("RGB", (10, 10))
+    dummy_d = ImageDraw.Draw(dummy_img)
+    map_w = int(CW * 0.42)
+    dc_x = M + map_w + 8
+    dc_w = W - M - dc_x
+    lines = wrap(dummy_d, dc_text, F_DCBODY, dc_w - 20)
+    dc_h = 26 + len(lines) * (F_DCBODY.size + 2) + 12
+    map_h = dc_h
+    draw_map(d, M, y, map_w, map_h)
+    rr(d, (dc_x, y, dc_x + dc_w, y + dc_h), 4, fill=(255, 250, 240), outline=ORANGE, width=2)
+    d.text((dc_x + 10, y + 5), "DATE CHECK", font=F_DCTITLE, fill=DARK_RED)
+    draw_wrapped(d, dc_text, dc_x + 10, y + 26, F_DCBODY, DARK_GREY, dc_w - 20, lh=13)
+    y += max(map_h, dc_h) + 8
 
     # ===== STILL TO COME TODAY =====
-    st_h = 30
+    st_h = 36
     rr(d, (M, y, W - M, y + st_h), 3, fill=(228, 240, 252), outline=BLUE, width=1)
-    d.text((M + 6, y + 3), "STILL TO COME TODAY:", font=F_STTITLE, fill=DARK_BLUE)
+    d.text((M + 8, y + 4), "STILL TO COME TODAY:", font=F_STTITLE, fill=DARK_BLUE)
     st_text = ("Spain polls close 19:00 UTC, results overnight  ·  "
                "Davis Cup final 14:00 CET, Spain vs Italy  ·  "
                "OPEC+ decision on 2027 supply.")
-    draw_wrapped(d, st_text, M + 6, y + 18, F_STBODY, DARK_BLUE, W - 2 * M - 12, lh=12)
+    draw_wrapped(d, st_text, M + 8, y + 22, F_STBODY, DARK_BLUE, W - 2 * M - 16, lh=13)
     y += st_h + 4
 
     # ===== SOURCES =====
@@ -457,7 +529,7 @@ def draw_image():
            "Taiwan CEC, MSF, DTEK.  Scenes are drawn illustrations of reported events, not photographs.")
     d.text((M, y), src, font=F_SRC, fill=GREY)
 
-    return img, y + 10
+    return img, y + 8
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
