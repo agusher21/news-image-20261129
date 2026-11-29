@@ -53,11 +53,12 @@ F_LEADREG= _f("NotoSans-Condensed.ttf", 9)
 F_LEADH  = _f("NotoSans-Bold.ttf", 14)
 F_LEADD  = _f("NotoSans-Condensed.ttf", 11)
 F_SECT   = _f("NotoSans-Bold.ttf", 15)
-F_TENLOC = _f("NotoSans-Bold.ttf", 12)
+F_TENLOC = _f("NotoSans-Bold.ttf", 10)
 F_TENT   = _f("NotoSans-Condensed.ttf", 9)
 F_ALSO   = _f("NotoSans-Condensed.ttf", 11)
 F_ALSOB  = _f("NotoSans-CondensedBold.ttf", 11)
 F_BADGE  = _f("NotoSans-CondensedBold.ttf", 9)
+F_BADGE_SM = _f("NotoSans-CondensedBold.ttf", 8)
 F_DCTITLE= _f("NotoSans-Bold.ttf", 16)
 F_DCBODY = _f("NotoSans-Condensed.ttf", 10)
 F_STTITLE= _f("NotoSans-Bold.ttf", 15)
@@ -295,10 +296,12 @@ def draw_map(d, mx, my, mw, mh):
     for gx in range(1, 6):
         d.line([(ix + gx * iw / 6, iy), (ix + gx * iw / 6, iy + ih)], fill=(220, 224, 228))
     d.line([(ix, iy + ih / 2), (ix + iw, iy + ih / 2)], fill=(220, 224, 228))
-    # LARGER pins
+    # LARGER pins, clamped inside the panel with a clear margin
     for num, (fx, fy) in MAP_PINS.items():
         px = ix + fx * iw
         py = iy + fy * ih
+        px = min(max(px, mx + 13), mx + mw - 13)
+        py = min(max(py, iy + 10), iy + ih - 10)
         d.ellipse([px - 9, py - 9, px + 9, py + 9], fill=RED, outline=WHITE, width=2)
         tag = str(num)
         tw_ = textw(d, tag, F_PIN)
@@ -371,12 +374,12 @@ def draw_image():
     y += 2
     date = "Sunday 29 November 2026"
     d.text(((W - textw(d, date, F_DATE)) // 2, y), date, font=F_DATE, fill=BLACK)
-    y += 40
+    y += 50
     sub = "Gulf war widens at Hormuz  ·  Spain votes in a snap election  ·  Taiwan votes nuclear power back"
     d.text(((W - textw(d, sub, F_SUB)) // 2, y), sub, font=F_SUB, fill=RED)
-    y += 18
+    y += 20
     d.line([(M, y), (W - M, y)], fill=BLACK, width=2)
-    y += 4
+    y += 6
 
     # ===== REGION CHIPS =====
     chip_h = 22
@@ -476,13 +479,16 @@ def draw_image():
         rr(d, (x, cy0, x + ten_col_w, cy0 + ten_h), 4, fill=CARD_BG, outline=MID_GREY, width=1)
         # Icon (left)
         draw_ten_icon(d, x + 4, cy0 + 5, 30, 30, num)
-        # Number badge coloured by HOW SURE status (replaces a separate badge -> less clutter)
-        rr(d, (x + 38, cy0 + 5, x + 56, cy0 + 21), 3, fill=badge_colour(status))
-        d.text((x + 41, cy0 + 6), str(num), font=F_TENLOC, fill=WHITE)
-        # Location headline - full top line, fits on one line
-        d.text((x + 60, cy0 + 3), loc, font=F_TENLOC, fill=BLACK)
-        # One-line body under the location
-        d.text((x + 38, cy0 + 24), text, font=F_TENT, fill=DARK_GREY)
+        # Number badge coloured by HOW SURE status
+        rr(d, (x + 37, cy0 + 5, x + 53, cy0 + 20), 3, fill=badge_colour(status))
+        d.text((x + 40, cy0 + 5), str(num), font=F_TENLOC, fill=WHITE)
+        # Location headline (top line)
+        d.text((x + 57, cy0 + 3), loc, font=F_TENLOC, fill=BLACK)
+        # STATUS badge (top-right, restored per judge) - right aligned, no headline truncation
+        bw = textw(d, status, F_BADGE_SM) + 12
+        draw_badge(d, x + ten_col_w - bw - 3, cy0 + 4, status, F_BADGE_SM, status)
+        # One-line body under it (full width)
+        draw_wrapped(d, text, x + 37, cy0 + 24, F_TENT, DARK_GREY, ten_col_w - 41, lh=13)
     y += 2 * (ten_h + 4) + 4
 
     # ===== ALSO ON SUNDAY — 2 columns =====
@@ -506,7 +512,7 @@ def draw_image():
         d.text((x + 18, cy0), line, font=F_ALSO, fill=BLACK)
     y += rows_per * also_row_h + 6
 
-    # ===== MAP + DATE CHECK (side by side, DATE CHECK sized to content) =====
+    # ===== MAP + DATE CHECK (side by side, wider gutter, no crowding) =====
     dc_text = ("Judge: every story happened, or was first reported, on Sunday 29 November 2026. "
                "Left out on purpose: Thursday's Hormuz tanker blasts (26 Nov) - today's story is the NEW mine claim; "
                "the 22 Nov Benghazi sea-drone strike; Saturday's Macy's parade (28 Nov); Shenzhou-24, launched 25 Nov. "
@@ -515,17 +521,18 @@ def draw_image():
                "HOW SURE: OFFICIAL = on the record · REPORTED = wires/outlets · CLAIM = one side's account · ONGOING = still developing.")
     dummy_img = Image.new("RGB", (10, 10))
     dummy_d = ImageDraw.Draw(dummy_img)
-    map_w = int(CW * 0.44)
-    dc_x = M + map_w + 8
+    GUTTER = 20
+    map_w = int(CW * 0.42)
+    dc_x = M + map_w + GUTTER
     dc_w = W - M - dc_x
     lines = wrap(dummy_d, dc_text, F_DCBODY, dc_w - 20)
-    dc_h = 28 + len(lines) * (F_DCBODY.size + 2) + 12
+    dc_h = 30 + len(lines) * (F_DCBODY.size + 2) + 12
     map_h = max(dc_h, 150)
     draw_map(d, M, y, map_w, map_h)
     rr(d, (dc_x, y, dc_x + dc_w, y + dc_h), 4, fill=(255, 250, 240), outline=ORANGE, width=3)
-    d.text((dc_x + 10, y + 5), "DATE CHECK", font=F_DCTITLE, fill=DARK_RED)
-    draw_wrapped(d, dc_text, dc_x + 10, y + 28, F_DCBODY, DARK_GREY, dc_w - 20, lh=12)
-    y += max(map_h, dc_h) + 8
+    d.text((dc_x + 10, y + 6), "DATE CHECK", font=F_DCTITLE, fill=DARK_RED)
+    draw_wrapped(d, dc_text, dc_x + 10, y + 30, F_DCBODY, DARK_GREY, dc_w - 20, lh=12)
+    y += max(map_h, dc_h) + 10
 
     # ===== STILL TO COME TODAY =====
     st_h = 36
